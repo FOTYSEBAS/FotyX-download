@@ -1,17 +1,16 @@
 # FotyX Downloads
 
-Repositorio público para distribuir los APK oficiales de FotyX. No contiene el código fuente de la aplicación.
+Central distribution repository for official FotyX Android applications.
 
-## Archivo requerido
+## App catalog
 
-Sube el APK compilado de FotyX con el nombre exacto `fotyx.apk` en la raíz de este repositorio.
+- `apps.json`: list of all apps and their manifests.
+- `latest.json`: FotyX release information.
+- `foty-wave.json`: Foty Wave release information.
 
-El manifiesto `latest.json` contiene la versión y la URL pública de descarga que consulta la aplicación.
+## APK files
 
-## Publicar una actualización
+- `fotyx.apk`: FotyX.
+- `foty-wave.apk`: Foty Wave.
 
-1. Sube el nuevo APK como `fotyx.apk`, reemplazando el anterior.
-2. Edita `latest.json` e incrementa `versionCode` y `versionName`.
-3. Actualiza `releaseNotes`.
-
-No publiques tokens, contraseñas ni archivos del código privado.
+Applications check their own manifest independently. New releases are downloaded from this repository and handed to Android's package installer.
