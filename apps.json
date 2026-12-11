@@ -9,6 +9,11 @@
       "appId": "com.fotyx.wave",
       "name": "Foty Wave",
       "manifest": "foty-wave.json"
+    },
+    {
+      "appId": "com.fotyx.fotypy",
+      "name": "FotyPy",
+      "manifest": "foty-py.json"
     }
   ]
 }
