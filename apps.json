@@ -1,0 +1,14 @@
+{
+  "apps": [
+    {
+      "appId": "com.fotyx.app",
+      "name": "FotyX",
+      "manifest": "latest.json"
+    },
+    {
+      "appId": "com.fotyx.wave",
+      "name": "Foty Wave",
+      "manifest": "foty-wave.json"
+    }
+  ]
+}
