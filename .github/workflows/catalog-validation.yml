@@ -1,0 +1,73 @@
+name: Validate App Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.json"
+      - "*.apk"
+      - ".github/workflows/catalog-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "*.json"
+      - "*.apk"
+      - ".github/workflows/catalog-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate catalog and release manifests
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          root = Path(".")
+          catalog = json.loads((root / "apps.json").read_text(encoding="utf-8"))
+          apps = catalog.get("apps")
+          if not isinstance(apps, list) or not apps:
+              raise SystemExit("apps.json must contain a non-empty apps array")
+
+          seen_ids = set()
+          seen_manifests = set()
+          for entry in apps:
+              app_id = entry.get("appId")
+              name = entry.get("name")
+              manifest_name = entry.get("manifest")
+              if not all(isinstance(value, str) and value.strip() for value in (app_id, name, manifest_name)):
+                  raise SystemExit(f"Invalid catalog entry: {entry!r}")
+              if app_id in seen_ids or manifest_name in seen_manifests:
+                  raise SystemExit(f"Duplicate appId or manifest: {entry!r}")
+              seen_ids.add(app_id)
+              seen_manifests.add(manifest_name)
+
+              manifest_path = root / manifest_name
+              if not manifest_path.is_file():
+                  raise SystemExit(f"Missing manifest: {manifest_name}")
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              if manifest.get("appId", app_id) != app_id:
+                  raise SystemExit(f"appId mismatch in {manifest_name}")
+              if not isinstance(manifest.get("versionCode"), int) or manifest["versionCode"] < 1:
+                  raise SystemExit(f"Invalid versionCode in {manifest_name}")
+              if not isinstance(manifest.get("versionName"), str) or not manifest["versionName"].strip():
+                  raise SystemExit(f"Invalid versionName in {manifest_name}")
+              parsed = urlparse(manifest.get("downloadUrl", ""))
+              if parsed.scheme != "https" or not parsed.netloc:
+                  raise SystemExit(f"Invalid downloadUrl in {manifest_name}")
+              apk_name = Path(parsed.path).name
+              if not apk_name.endswith(".apk") or not (root / apk_name).is_file():
+                  raise SystemExit(f"APK referenced by {manifest_name} is missing: {apk_name}")
+              print(f"OK: {name} {manifest['versionName']} ({manifest['versionCode']})")
+
+          print(f"Validated {len(apps)} app manifests and their APK files.")
+          PY
