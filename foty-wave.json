@@ -1,8 +1,8 @@
 {
   "appId": "com.fotyx.wave",
   "name": "Foty Wave",
-  "versionCode": 2,
-  "versionName": "0.1.1",
+  "versionCode": 3,
+  "versionName": "0.1.2",
   "downloadUrl": "https://raw.githubusercontent.com/FOTYSEBAS/FotyX-download/main/foty-wave.apk",
   "releaseNotes": "Actualización de Foty Wave."
 }
